@@ -3,10 +3,10 @@ package com.todo.controller;
 import com.todo.TaskStatus;
 import com.todo.dto.CreateTaskRequest;
 import com.todo.dto.TaskResponse;
-import com.todo.in.CompleteTaskUseCase;
-import com.todo.in.CreateTaskUseCase;
-import com.todo.in.DeleteTaskUseCase;
-import com.todo.in.GetTaskUseCase;
+import com.todo.in.task.CompleteTaskUseCase;
+import com.todo.in.task.CreateTaskUseCase;
+import com.todo.in.task.DeleteTaskUseCase;
+import com.todo.in.task.GetTaskUseCase;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -32,7 +32,7 @@ public class TaskController {
 
     @PostMapping
     public ResponseEntity<TaskResponse> addTask(@RequestBody CreateTaskRequest createTaskRequest) {
-        final var task = createTaskUseCase.execute(createTaskRequest.title(), createTaskRequest.description());
+        final var task = createTaskUseCase.execute(createTaskRequest.title(), createTaskRequest.description(), createTaskRequest.project());
 
         final var response = new TaskResponse(
                 task.uuid(),

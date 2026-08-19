@@ -1,10 +1,10 @@
-package com.todo.repository;
+package com.todo.repository.task;
 
 import com.todo.Task;
 import com.todo.TaskStatus;
-import com.todo.entity.TaskEntity;
+import com.todo.mapper.TaskMapper;
 import com.todo.out.TaskRepository;
-import org.jspecify.annotations.NonNull;
+import com.todo.repository.project.SpringDataProjectRepository;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -15,24 +15,29 @@ import java.util.UUID;
 public class TaskRepositoryAdapter implements TaskRepository {
 
     private final SpringDataTaskRepository taskRepository;
+    private final SpringDataProjectRepository projectRepository;
+    private final TaskMapper taskMapper;
 
-    public TaskRepositoryAdapter(final SpringDataTaskRepository taskRepository) {
+    public TaskRepositoryAdapter(final SpringDataTaskRepository taskRepository, final SpringDataProjectRepository projectRepository, final TaskMapper taskMapper) {
         this.taskRepository = taskRepository;
+        this.projectRepository = projectRepository;
+        this.taskMapper = taskMapper;
     }
 
     @Override
     public Task save(final Task task) {
-        final var taskEntity = fromTask(task);
-
+        final var project = projectRepository.findById(task.projectId())
+                .orElseThrow(() -> new IllegalArgumentException("Project not found"));
+        final var taskEntity = taskMapper.fromDomain(task, project);
         final var savedTask = taskRepository.save(taskEntity);
 
-        return toDomain(savedTask);
+        return taskMapper.toDomain(savedTask);
     }
 
     @Override
     public Optional<Task> findById(final UUID uuid) {
         return taskRepository.findById(uuid)
-                .map(TaskRepositoryAdapter::toDomain);
+                .map(taskMapper::toDomain);
     }
 
     @Override
@@ -42,7 +47,7 @@ public class TaskRepositoryAdapter implements TaskRepository {
 
         return taskEntities
                 .stream()
-                .map(TaskRepositoryAdapter::toDomain)
+                .map(taskMapper::toDomain)
                 .toList();
     }
 
@@ -52,7 +57,7 @@ public class TaskRepositoryAdapter implements TaskRepository {
 
         return taskEntities
                 .stream()
-                .map(TaskRepositoryAdapter::toDomain)
+                .map(taskMapper::toDomain)
                 .toList();
     }
 
@@ -61,23 +66,8 @@ public class TaskRepositoryAdapter implements TaskRepository {
         taskRepository.deleteById(uuid);
     }
 
-    private static TaskEntity fromTask(final Task task) {
-        return new TaskEntity(
-                task.uuid(),
-                task.title(),
-                task.description(),
-                task.status().name(),
-                task.created()
-        );
-    }
-
-    private static @NonNull Task toDomain(final TaskEntity savedTask) {
-        return new Task(
-                savedTask.getId(),
-                savedTask.getTitle(),
-                savedTask.getDescription(),
-                savedTask.getCreatedAt(),
-                TaskStatus.valueOf(savedTask.getStatus())
-        );
+    @Override
+    public void deleteByProjectId(final UUID uuid) {
+        taskRepository.deleteByProjectId(uuid);
     }
 }

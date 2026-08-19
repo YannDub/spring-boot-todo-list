@@ -1,4 +1,4 @@
-package com.todo.in;
+package com.todo.in.task;
 
 import com.todo.out.TaskRepository;
 

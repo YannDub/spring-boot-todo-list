@@ -17,15 +17,19 @@ public class TaskEntity {
     private String status;
     private Instant createdAt;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    private ProjectEntity project;
+
     public TaskEntity() {
     }
 
-    public TaskEntity(final UUID id, final String title, final String description, final String status, final Instant createdAt) {
+    public TaskEntity(final UUID id, final String title, final String description, final String status, final Instant createdAt, final ProjectEntity project) {
         this.id = id;
         this.title = title;
         this.description = description;
         this.status = status;
         this.createdAt = createdAt;
+        this.project = project;
     }
 
     public UUID getId() {
@@ -66,5 +70,13 @@ public class TaskEntity {
 
     public void setCreatedAt(final Instant createdAt) {
         this.createdAt = createdAt;
+    }
+
+    public ProjectEntity getProject() {
+        return project;
+    }
+
+    public void setProject(final ProjectEntity project) {
+        this.project = project;
     }
 }

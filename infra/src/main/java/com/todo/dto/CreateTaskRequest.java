@@ -1,4 +1,6 @@
 package com.todo.dto;
 
-public record CreateTaskRequest(String title, String description) {
+import java.util.UUID;
+
+public record CreateTaskRequest(String title, String description, UUID project) {
 }

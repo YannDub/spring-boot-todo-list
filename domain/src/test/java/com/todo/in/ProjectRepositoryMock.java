@@ -26,6 +26,6 @@ public record ProjectRepositoryMock(Project project) implements ProjectRepositor
 
     @Override
     public void deleteById(final UUID uuid) {
-
+        // Do nothing
     }
 }

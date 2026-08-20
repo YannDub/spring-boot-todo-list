@@ -18,7 +18,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 class CompleteTaskUseCaseTest {
 
     @Test
-    public void execute_throw_when_task_not_found() {
+    void execute_throw_when_task_not_found() {
         final var project = new Project(UUID.randomUUID(), "Project", "", List.of());
 
         final var taskRepository = new TaskRepositoryMock(null, project);
@@ -27,7 +27,7 @@ class CompleteTaskUseCaseTest {
     }
 
     @Test
-    public void execute_throw_when_task_already_complete() {
+    void execute_throw_when_task_already_complete() {
         final var project = new Project(UUID.randomUUID(), "Project", "", List.of());
         final var task = new Task(UUID.randomUUID(), project.uuid(), "Test", "test description", Instant.now(), TaskStatus.DONE);
 
@@ -39,7 +39,7 @@ class CompleteTaskUseCaseTest {
     }
 
     @Test
-    public void execute_success() {
+    void execute_success() {
         final var project = new Project(UUID.randomUUID(), "Project", "", List.of());
         final var task = new Task(UUID.randomUUID(), project.uuid(), "Test", "test description", Instant.now(), TaskStatus.TODO);
 

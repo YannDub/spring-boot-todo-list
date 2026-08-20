@@ -9,7 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 class CreateProjectUseCaseTest {
 
     @Test
-    public void execute_throw_exception_when_no_title() {
+    void execute_throw_exception_when_no_title() {
         final var repository = new ProjectRepositoryMock(null);
 
         final var createProjectUseCase = new CreateProjectUseCase(repository);
@@ -18,7 +18,7 @@ class CreateProjectUseCaseTest {
     }
 
     @Test
-    public void execute_throw_exception_when_title_is_blank() {
+    void execute_throw_exception_when_title_is_blank() {
         final var repository = new ProjectRepositoryMock(null);
 
         final var createProjectUseCase = new CreateProjectUseCase(repository);
@@ -26,7 +26,7 @@ class CreateProjectUseCaseTest {
     }
 
     @Test
-    public void execute_success() {
+    void execute_success() {
         final var repository = new ProjectRepositoryMock(null);
 
         final var createProjectUseCase = new CreateProjectUseCase(repository);

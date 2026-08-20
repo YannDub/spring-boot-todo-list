@@ -66,8 +66,4 @@ public class TaskRepositoryAdapter implements TaskRepository {
         taskRepository.deleteById(uuid);
     }
 
-    @Override
-    public void deleteByProjectId(final UUID uuid) {
-        taskRepository.deleteByProjectId(uuid);
-    }
 }

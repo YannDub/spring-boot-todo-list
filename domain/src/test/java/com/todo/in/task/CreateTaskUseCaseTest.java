@@ -18,7 +18,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 class CreateTaskUseCaseTest {
 
     @Test
-    public void execute_throw_exception_when_no_title() {
+    void execute_throw_exception_when_no_title() {
         final var project = new Project(UUID.randomUUID(), "Project", "", List.of());
         final var task = new Task(UUID.randomUUID(), project.uuid(), "Test", "test description", Instant.now(), TaskStatus.DONE);
 
@@ -31,7 +31,7 @@ class CreateTaskUseCaseTest {
     }
 
     @Test
-    public void execute_throw_exception_when_title_is_blank() {
+    void execute_throw_exception_when_title_is_blank() {
         final var project = new Project(UUID.randomUUID(), "Project", "", List.of());
         final var task = new Task(UUID.randomUUID(), project.uuid(), "Test", "test description", Instant.now(), TaskStatus.DONE);
 
@@ -43,7 +43,7 @@ class CreateTaskUseCaseTest {
     }
 
     @Test
-    public void execute_success() {
+    void execute_success() {
         final var project = new Project(UUID.randomUUID(), "Project", "", List.of());
         final var task = new Task(UUID.randomUUID(), project.uuid(), "Test", "test description", Instant.now(), TaskStatus.DONE);
 

@@ -39,11 +39,7 @@ public class TaskRepositoryMock implements TaskRepository {
 
     @Override
     public void deleteById(final UUID uuid) {
-
+        // Do nothing
     }
 
-    @Override
-    public void deleteByProjectId(final UUID uuid) {
-
-    }
 }

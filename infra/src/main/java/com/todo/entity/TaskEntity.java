@@ -10,26 +10,26 @@ import java.util.UUID;
 public class TaskEntity {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
     private String title;
     private String description;
-    private String status;
     private Instant createdAt;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne
     private ProjectEntity project;
+    @ManyToOne(fetch = FetchType.LAZY)
+    private CategoryEntity category;
 
     public TaskEntity() {
     }
 
-    public TaskEntity(final UUID id, final String title, final String description, final String status, final Instant createdAt, final ProjectEntity project) {
+    public TaskEntity(final UUID id, final String title, final String description, final Instant createdAt, final ProjectEntity project, final CategoryEntity category) {
         this.id = id;
         this.title = title;
         this.description = description;
-        this.status = status;
         this.createdAt = createdAt;
         this.project = project;
+        this.category = category;
     }
 
     public UUID getId() {
@@ -56,14 +56,6 @@ public class TaskEntity {
         this.description = description;
     }
 
-    public String getStatus() {
-        return status;
-    }
-
-    public void setStatus(final String status) {
-        this.status = status;
-    }
-
     public Instant getCreatedAt() {
         return createdAt;
     }
@@ -78,5 +70,13 @@ public class TaskEntity {
 
     public void setProject(final ProjectEntity project) {
         this.project = project;
+    }
+
+    public CategoryEntity getCategory() {
+        return category;
+    }
+
+    public void setCategory(final CategoryEntity category) {
+        this.category = category;
     }
 }

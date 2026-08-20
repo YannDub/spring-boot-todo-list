@@ -1,9 +1,10 @@
 package com.todo.in.task;
 
+import com.todo.Category;
 import com.todo.Project;
 import com.todo.Task;
-import com.todo.TaskStatus;
 import com.todo.exception.TaskTitleBlankException;
+import com.todo.in.CategoryRepositoryMock;
 import com.todo.in.ProjectRepositoryMock;
 import com.todo.in.TaskRepositoryMock;
 import org.junit.jupiter.api.Test;
@@ -20,40 +21,43 @@ class CreateTaskUseCaseTest {
     @Test
     void execute_throw_exception_when_no_title() {
         final var project = new Project(UUID.randomUUID(), "Project", "", List.of());
-        final var task = new Task(UUID.randomUUID(), project.uuid(), "Test", "test description", Instant.now(), TaskStatus.DONE);
+        final var category = new Category(UUID.randomUUID(), project.uuid(), "Category", List.of(), false);
+        final var task = new Task(UUID.randomUUID(), project.uuid(), category.id(), "Test", "test description", Instant.now());
 
-        final var taskRepository = new TaskRepositoryMock(task, project);
-        final var projectRepository = new ProjectRepositoryMock(project);
+        final var taskRepository = new TaskRepositoryMock(task, category);
+        final var projectRepository = new CategoryRepositoryMock(category);
 
         final var createTaskUseCase = new CreateTaskUseCase(taskRepository, projectRepository);
 
-        assertThrows(TaskTitleBlankException.class, () -> createTaskUseCase.execute(null, null, project.uuid()));
+        assertThrows(TaskTitleBlankException.class, () -> createTaskUseCase.execute(null, null, category.id()));
     }
 
     @Test
     void execute_throw_exception_when_title_is_blank() {
         final var project = new Project(UUID.randomUUID(), "Project", "", List.of());
-        final var task = new Task(UUID.randomUUID(), project.uuid(), "Test", "test description", Instant.now(), TaskStatus.DONE);
+        final var category = new Category(UUID.randomUUID(), project.uuid(), "Category", List.of(), false);
+        final var task = new Task(UUID.randomUUID(), project.uuid(), category.id(), "Test", "test description", Instant.now());
 
-        final var taskRepository = new TaskRepositoryMock(task, project);
-        final var projectRepository = new ProjectRepositoryMock(project);
+        final var taskRepository = new TaskRepositoryMock(task, category);
+        final var projectRepository = new CategoryRepositoryMock(category);
         final var createTaskUseCase = new CreateTaskUseCase(taskRepository, projectRepository);
 
-        assertThrows(TaskTitleBlankException.class, () -> createTaskUseCase.execute("  ", null, project.uuid()));
+        assertThrows(TaskTitleBlankException.class, () -> createTaskUseCase.execute("  ", null, category.id()));
     }
 
     @Test
     void execute_success() {
         final var project = new Project(UUID.randomUUID(), "Project", "", List.of());
-        final var task = new Task(UUID.randomUUID(), project.uuid(), "Test", "test description", Instant.now(), TaskStatus.DONE);
+        final var category = new Category(UUID.randomUUID(), project.uuid(), "Category", List.of(), false);
+        final var task = new Task(UUID.randomUUID(), project.uuid(), category.id(), "Test", "test description", Instant.now());
 
-        final var taskRepository = new TaskRepositoryMock(task, project);
-        final var projectRepository = new ProjectRepositoryMock(project);
+        final var taskRepository = new TaskRepositoryMock(task, category);
+        final var projectRepository = new CategoryRepositoryMock(category);
         final var createTaskUseCase = new CreateTaskUseCase(taskRepository, projectRepository);
 
-        final var result = createTaskUseCase.execute("Test", "test description", project.uuid());
+        final var result = createTaskUseCase.execute("Test", "test description", category.id());
         assertEquals("Test", result.title());
         assertEquals("test description", result.description());
-        assertEquals(TaskStatus.TODO, result.status());
+        assertEquals(category.id(), result.categoryId());
     }
 }

@@ -4,6 +4,7 @@ import com.todo.Project;
 import com.todo.out.ProjectRepository;
 
 import java.util.List;
+import java.util.UUID;
 
 public class CreateProjectUseCase {
 
@@ -18,8 +19,7 @@ public class CreateProjectUseCase {
             throw new IllegalArgumentException("title is null or empty");
         }
 
-        final var project = new Project(null, title, description, List.of());
-
+        final var project = new Project(UUID.randomUUID(), title, description, List.of());
         return projectRepository.save(project);
     }
 }

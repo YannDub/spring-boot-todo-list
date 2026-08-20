@@ -1,7 +1,7 @@
 package com.todo.mapper;
 
 import com.todo.Task;
-import com.todo.TaskStatus;
+import com.todo.entity.CategoryEntity;
 import com.todo.entity.ProjectEntity;
 import com.todo.entity.TaskEntity;
 import org.springframework.stereotype.Component;
@@ -13,20 +13,20 @@ public class TaskMapper {
         return new Task(
                 taskEntity.getId(),
                 taskEntity.getProject().getId(),
+                taskEntity.getCategory().getId(),
                 taskEntity.getTitle(),
                 taskEntity.getDescription(),
-                taskEntity.getCreatedAt(),
-                TaskStatus.valueOf(taskEntity.getStatus()));
+                taskEntity.getCreatedAt());
     }
 
-    public TaskEntity fromDomain(final Task task, final ProjectEntity project) {
+    public TaskEntity fromDomain(final Task task, final CategoryEntity category, final ProjectEntity project) {
         return new TaskEntity(
                 task.uuid(),
                 task.title(),
                 task.description(),
-                task.status().name(),
                 task.created(),
-                project
+                project,
+                category
         );
     }
 }

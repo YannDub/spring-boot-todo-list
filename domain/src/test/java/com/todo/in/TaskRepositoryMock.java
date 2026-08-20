@@ -1,8 +1,8 @@
 package com.todo.in;
 
+import com.todo.Category;
 import com.todo.Project;
 import com.todo.Task;
-import com.todo.TaskStatus;
 import com.todo.out.TaskRepository;
 
 import java.util.*;
@@ -10,16 +10,16 @@ import java.util.*;
 public class TaskRepositoryMock implements TaskRepository {
 
     private final Task task;
-    private final Project project;
+    private final Category category;
 
-    public TaskRepositoryMock(final Task task, final Project project) {
+    public TaskRepositoryMock(final Task task, final Category category) {
         this.task = task;
-        this.project = project;
+        this.category = category;
     }
 
     @Override
     public Task save(final Task task) {
-        return new Task(UUID.randomUUID(), project.uuid(), task.title(), task.description(), task.created(), task.status());
+        return new Task(UUID.randomUUID(), UUID.randomUUID(), category.id(), task.title(), task.description(), task.created());
     }
 
     @Override
@@ -28,7 +28,7 @@ public class TaskRepositoryMock implements TaskRepository {
     }
 
     @Override
-    public List<Task> findByStatus(final TaskStatus taskStatus) {
+    public List<Task> findByCategory(final Category category) {
         return List.of(task);
     }
 

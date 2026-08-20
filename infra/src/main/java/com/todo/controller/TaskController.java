@@ -1,9 +1,8 @@
 package com.todo.controller;
 
-import com.todo.TaskStatus;
 import com.todo.dto.CreateTaskRequest;
 import com.todo.dto.TaskResponse;
-import com.todo.in.task.CompleteTaskUseCase;
+import com.todo.in.task.UpdateCategoryTaskUseCase;
 import com.todo.in.task.CreateTaskUseCase;
 import com.todo.in.task.DeleteTaskUseCase;
 import com.todo.in.task.GetTaskUseCase;
@@ -20,35 +19,29 @@ public class TaskController {
 
     private final CreateTaskUseCase createTaskUseCase;
     private final GetTaskUseCase getTaskUseCase;
-    private final CompleteTaskUseCase completeTaskUseCase;
+    private final UpdateCategoryTaskUseCase updateCategoryTaskUseCase;
     private final DeleteTaskUseCase deleteTaskUseCase;
 
-    public TaskController(final CreateTaskUseCase createTaskUseCase, final GetTaskUseCase getTaskUseCase, final CompleteTaskUseCase completeTaskUseCase, final DeleteTaskUseCase deleteTaskUseCase) {
+    public TaskController(final CreateTaskUseCase createTaskUseCase, final GetTaskUseCase getTaskUseCase, final UpdateCategoryTaskUseCase updateCategoryTaskUseCase, final DeleteTaskUseCase deleteTaskUseCase) {
         this.createTaskUseCase = createTaskUseCase;
         this.getTaskUseCase = getTaskUseCase;
-        this.completeTaskUseCase = completeTaskUseCase;
+        this.updateCategoryTaskUseCase = updateCategoryTaskUseCase;
         this.deleteTaskUseCase = deleteTaskUseCase;
     }
 
     @PostMapping
     public ResponseEntity<TaskResponse> addTask(@RequestBody CreateTaskRequest createTaskRequest) {
         final var task = createTaskUseCase.execute(createTaskRequest.title(), createTaskRequest.description(), createTaskRequest.project());
-
-        final var response = new TaskResponse(
-                task.uuid(),
-                task.title(),
-                task.description(),
-                task.created(),
-                task.status().name());
+        final var response = TaskResponse.from(task);
 
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
     @GetMapping
-    public ResponseEntity<List<TaskResponse>> getTasks(@RequestParam(value = "status", required = false) final TaskStatus status) {
-        final var tasks = getTaskUseCase.execute(status);
+    public ResponseEntity<List<TaskResponse>> getTasks(@RequestParam(value = "category", required = false) final UUID categoryId) {
+        final var tasks = getTaskUseCase.execute(categoryId);
         final var response = tasks.stream()
-                .map(task -> new TaskResponse(task.uuid(), task.title(), task.description(), task.created(), task.status().name()))
+                .map(TaskResponse::from)
                 .toList();
 
         return ResponseEntity.ok(response);
@@ -56,8 +49,8 @@ public class TaskController {
 
     @PatchMapping("/{id}/complete")
     public ResponseEntity<TaskResponse> completeTask(@PathVariable(value = "id") UUID id) {
-        final var task = completeTaskUseCase.execute(id);
-        final var response = new TaskResponse(task.uuid(), task.title(), task.description(), task.created(), task.status().name());
+        final var task = updateCategoryTaskUseCase.execute(id);
+        final var response = TaskResponse.from(task);
 
         return ResponseEntity.ok(response);
     }

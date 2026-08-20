@@ -2,9 +2,10 @@ package com.todo.repository.project;
 
 import com.todo.Project;
 import com.todo.entity.ProjectEntity;
+import com.todo.mapper.CategoryMapper;
 import com.todo.mapper.ProjectMapper;
-import com.todo.mapper.TaskMapper;
 import com.todo.out.ProjectRepository;
+import com.todo.repository.category.SpringDataCategoryRepository;
 import com.todo.repository.task.SpringDataTaskRepository;
 import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Component;
@@ -17,18 +18,21 @@ import java.util.UUID;
 public class ProjectRepositoryAdapter implements ProjectRepository {
 
     private final SpringDataProjectRepository projectRepository;
+    private final SpringDataCategoryRepository categoryRepository;
     private final SpringDataTaskRepository taskRepository;
     private final ProjectMapper projectMapper;
-    private final TaskMapper taskMapper;
+    private final CategoryMapper categoryMapper;
 
     public ProjectRepositoryAdapter(final SpringDataProjectRepository projectRepository,
+                                    final SpringDataCategoryRepository categoryRepository,
                                     final SpringDataTaskRepository taskRepository,
                                     final ProjectMapper projectMapper,
-                                    final TaskMapper taskMapper) {
+                                    final CategoryMapper categoryMapper) {
         this.projectRepository = projectRepository;
+        this.categoryRepository = categoryRepository;
         this.taskRepository = taskRepository;
         this.projectMapper = projectMapper;
-        this.taskMapper = taskMapper;
+        this.categoryMapper = categoryMapper;
     }
 
     @Override
@@ -54,17 +58,19 @@ public class ProjectRepositoryAdapter implements ProjectRepository {
     }
 
     private Project toProject(final ProjectEntity projectEntity) {
-        final var tasks = taskRepository.findByProject(projectEntity)
+        final var tasks = taskRepository.findByProject(projectEntity);
+        final var categories = categoryRepository.findByProject(projectEntity)
                 .stream()
-                .map(taskMapper::toDomain)
+                .map(category -> categoryMapper.toDomain(category, tasks))
                 .toList();
-        return projectMapper.toDomain(projectEntity, tasks);
+        return projectMapper.toDomain(projectEntity, categories);
     }
 
     @Transactional
     @Override
     public void deleteById(final UUID uuid) {
         taskRepository.deleteByProjectId(uuid);
+        categoryRepository.deleteByProjectId(uuid);
         projectRepository.deleteById(uuid);
     }
 }

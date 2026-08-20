@@ -1,9 +1,10 @@
 package com.todo.controller;
 
 import com.todo.Project;
+import com.todo.dto.CategoryResponse;
 import com.todo.dto.CreateProjectRequest;
 import com.todo.dto.ProjectResponse;
-import com.todo.dto.TaskResponse;
+import com.todo.in.category.CreateCategoryUseCase;
 import com.todo.in.project.CreateProjectUseCase;
 import com.todo.in.project.DeleteProjectUseCase;
 import com.todo.in.project.GetProjectUseCase;
@@ -19,13 +20,16 @@ import java.util.UUID;
 public class ProjectController {
 
     private final CreateProjectUseCase createProjectUseCase;
+    private final CreateCategoryUseCase createCategoryUseCase;
     private final GetProjectUseCase getProjectUseCase;
     private final DeleteProjectUseCase deleteProjectUseCase;
 
     public ProjectController(final CreateProjectUseCase createProjectUseCase,
+                             final CreateCategoryUseCase createCategoryUseCase,
                              final GetProjectUseCase getProjectUseCase,
                              final DeleteProjectUseCase deleteProjectUseCase) {
         this.createProjectUseCase = createProjectUseCase;
+        this.createCategoryUseCase = createCategoryUseCase;
         this.getProjectUseCase = getProjectUseCase;
         this.deleteProjectUseCase = deleteProjectUseCase;
     }
@@ -33,7 +37,9 @@ public class ProjectController {
     @PostMapping
     public ResponseEntity<ProjectResponse> createProject(@RequestBody CreateProjectRequest request) {
         final var project = createProjectUseCase.execute(request.title(), request.description());
-        final var body = buildProjectResponse(project);
+        createCategoryUseCase.execute("default", project.uuid(), false);
+        final var result = getProjectUseCase.execute(project.uuid());
+        final var body = buildProjectResponse(result);
 
         return ResponseEntity.status(HttpStatus.CREATED).body(body);
     }
@@ -62,9 +68,9 @@ public class ProjectController {
     }
 
     private ProjectResponse buildProjectResponse(final Project project) {
-        final var tasks = project.tasks()
+        final var tasks = project.categories()
                 .stream()
-                .map(task -> new TaskResponse(task.uuid(), task.title(), task.description(), task.created(), task.status().name()))
+                .map(CategoryResponse::from)
                 .toList();
         return new ProjectResponse(project.uuid(), project.title(), project.description(), tasks);
     }

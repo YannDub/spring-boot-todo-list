@@ -1,10 +1,9 @@
 package com.todo.in.task;
 
 import com.todo.Task;
-import com.todo.TaskStatus;
-import com.todo.exception.ProjectNotFoundException;
+import com.todo.exception.CategoryNotFoundException;
 import com.todo.exception.TaskTitleBlankException;
-import com.todo.out.ProjectRepository;
+import com.todo.out.CategoryRepository;
 import com.todo.out.TaskRepository;
 
 import java.time.Instant;
@@ -13,24 +12,22 @@ import java.util.UUID;
 public class CreateTaskUseCase {
 
     private final TaskRepository taskRepository;
-    private final ProjectRepository projectRepository;
+    private final CategoryRepository categoryRepository;
 
-    public CreateTaskUseCase(final TaskRepository taskRepository, final ProjectRepository projectRepository) {
+    public CreateTaskUseCase(final TaskRepository taskRepository, final CategoryRepository categoryRepository) {
         this.taskRepository = taskRepository;
-        this.projectRepository = projectRepository;
+        this.categoryRepository = categoryRepository;
     }
 
-    public Task execute(final String title, final String description, final UUID projectId) {
-        final var project = projectRepository.findById(projectId);
-        if (project.isEmpty()) {
-            throw new ProjectNotFoundException("Project not found");
-        }
+    public Task execute(final String title, final String description, final UUID categoryId) {
+        final var category = categoryRepository.findById(categoryId)
+                .orElseThrow(() -> new CategoryNotFoundException("Category Not Found"));
 
         if (title == null || title.isBlank()) {
             throw new TaskTitleBlankException("title cannot be null");
         }
 
-        final var task = new Task(null, projectId, title, description, Instant.now(), TaskStatus.TODO);
+        final var task = new Task(null, category.projectId(), categoryId, title, description, Instant.now());
         return taskRepository.save(task);
     }
 }

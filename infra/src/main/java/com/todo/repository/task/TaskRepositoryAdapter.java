@@ -1,9 +1,13 @@
 package com.todo.repository.task;
 
+import com.todo.Category;
 import com.todo.Task;
-import com.todo.TaskStatus;
+import com.todo.exception.CategoryNotFoundException;
+import com.todo.exception.ProjectNotFoundException;
+import com.todo.mapper.CategoryMapper;
 import com.todo.mapper.TaskMapper;
 import com.todo.out.TaskRepository;
+import com.todo.repository.category.SpringDataCategoryRepository;
 import com.todo.repository.project.SpringDataProjectRepository;
 import org.springframework.stereotype.Component;
 
@@ -15,20 +19,30 @@ import java.util.UUID;
 public class TaskRepositoryAdapter implements TaskRepository {
 
     private final SpringDataTaskRepository taskRepository;
+    private final SpringDataCategoryRepository categoryRepository;
     private final SpringDataProjectRepository projectRepository;
     private final TaskMapper taskMapper;
+    private final CategoryMapper categoryMapper;
 
-    public TaskRepositoryAdapter(final SpringDataTaskRepository taskRepository, final SpringDataProjectRepository projectRepository, final TaskMapper taskMapper) {
+    public TaskRepositoryAdapter(final SpringDataTaskRepository taskRepository,
+                                 final SpringDataCategoryRepository categoryRepository,
+                                 final SpringDataProjectRepository projectRepository,
+                                 final TaskMapper taskMapper,
+                                 final CategoryMapper categoryMapper) {
         this.taskRepository = taskRepository;
+        this.categoryRepository = categoryRepository;
         this.projectRepository = projectRepository;
         this.taskMapper = taskMapper;
+        this.categoryMapper = categoryMapper;
     }
 
     @Override
     public Task save(final Task task) {
+        final var category = categoryRepository.findById(task.categoryId())
+                .orElseThrow(() -> new CategoryNotFoundException("Category not found"));
         final var project = projectRepository.findById(task.projectId())
-                .orElseThrow(() -> new IllegalArgumentException("Project not found"));
-        final var taskEntity = taskMapper.fromDomain(task, project);
+                .orElseThrow(() -> new ProjectNotFoundException("Project not found"));
+        final var taskEntity = taskMapper.fromDomain(task, category, project);
         final var savedTask = taskRepository.save(taskEntity);
 
         return taskMapper.toDomain(savedTask);
@@ -41,9 +55,11 @@ public class TaskRepositoryAdapter implements TaskRepository {
     }
 
     @Override
-    public List<Task> findByStatus(final TaskStatus taskStatus) {
-        final var name = taskStatus.name();
-        final var taskEntities = taskRepository.findByStatus(name);
+    public List<Task> findByCategory(final Category category) {
+        final var projectEntity = projectRepository.findById(category.projectId())
+                .orElseThrow(() -> new ProjectNotFoundException("Project not found"));
+        final var categoryEntity = categoryMapper.fromDomain(category, projectEntity);
+        final var taskEntities = taskRepository.findByCategory(categoryEntity);
 
         return taskEntities
                 .stream()

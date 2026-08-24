@@ -1,6 +1,7 @@
 package com.todo.config;
 
 import com.todo.in.category.CreateCategoryUseCase;
+import com.todo.in.category.DeleteCategoryUseCase;
 import com.todo.in.project.CreateProjectUseCase;
 import com.todo.in.project.DeleteProjectUseCase;
 import com.todo.in.project.GetProjectUseCase;
@@ -55,5 +56,10 @@ public class DomainConfiguration {
     @Bean
     public CreateCategoryUseCase createCategoryUseCase(final CategoryRepository categoryRepository, final ProjectRepository projectRepository) {
         return new CreateCategoryUseCase(categoryRepository, projectRepository);
+    }
+
+    @Bean
+    public DeleteCategoryUseCase deleteCategoryUseCase(final CategoryRepository categoryRepository) {
+        return new DeleteCategoryUseCase(categoryRepository);
     }
 }

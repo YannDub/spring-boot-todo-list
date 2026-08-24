@@ -31,7 +31,7 @@ public class TaskController {
 
     @PostMapping
     public ResponseEntity<TaskResponse> addTask(@RequestBody CreateTaskRequest createTaskRequest) {
-        final var task = createTaskUseCase.execute(createTaskRequest.title(), createTaskRequest.description(), createTaskRequest.project());
+        final var task = createTaskUseCase.execute(createTaskRequest.title(), createTaskRequest.description(), createTaskRequest.category());
         final var response = TaskResponse.from(task);
 
         return ResponseEntity.status(HttpStatus.CREATED).body(response);

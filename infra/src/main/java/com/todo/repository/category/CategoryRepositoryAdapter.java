@@ -7,6 +7,7 @@ import com.todo.mapper.CategoryMapper;
 import com.todo.out.CategoryRepository;
 import com.todo.repository.project.SpringDataProjectRepository;
 import com.todo.repository.task.SpringDataTaskRepository;
+import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Component;
 
 import java.util.Optional;
@@ -43,6 +44,13 @@ public class CategoryRepositoryAdapter implements CategoryRepository {
     public Optional<Category> findById(final UUID uuid) {
         return categoryRepository.findById(uuid)
                 .map(this::fromEntity);
+    }
+
+    @Transactional
+    @Override
+    public void deleteById(final UUID categoryId) {
+        taskRepository.deleteByCategoryId(categoryId);
+        categoryRepository.deleteById(categoryId);
     }
 
     private Category fromEntity(final CategoryEntity categoryEntity) {

@@ -14,4 +14,5 @@ public interface TaskRepository {
     List<Task> findByCategory(Category category);
     List<Task> findAll();
     void deleteById(UUID uuid);
+    void deleteAllById(List<UUID> tasks);
 }

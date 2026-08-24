@@ -8,4 +8,5 @@ import java.util.UUID;
 public interface CategoryRepository {
     Category save(final Category category);
     Optional<Category> findById(final UUID uuid);
+    void deleteById(UUID categoryId);
 }

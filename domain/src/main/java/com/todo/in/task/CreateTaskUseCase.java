@@ -27,7 +27,7 @@ public class CreateTaskUseCase {
             throw new TaskTitleBlankException("title cannot be null");
         }
 
-        final var task = new Task(null, category.projectId(), categoryId, title, description, Instant.now());
+        final var task = new Task(UUID.randomUUID(), category.projectId(), categoryId, title, description, Instant.now());
         return taskRepository.save(task);
     }
 }

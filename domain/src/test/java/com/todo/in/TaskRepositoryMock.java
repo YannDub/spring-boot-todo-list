@@ -42,4 +42,9 @@ public class TaskRepositoryMock implements TaskRepository {
         // Do nothing
     }
 
+    @Override
+    public void deleteAllById(final List<UUID> tasks) {
+
+    }
+
 }

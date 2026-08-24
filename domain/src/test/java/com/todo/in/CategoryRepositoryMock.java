@@ -22,4 +22,9 @@ public class CategoryRepositoryMock implements CategoryRepository {
     public Optional<Category> findById(final UUID uuid) {
         return Optional.ofNullable(category);
     }
+
+    @Override
+    public void deleteById(final UUID categoryId) {
+
+    }
 }

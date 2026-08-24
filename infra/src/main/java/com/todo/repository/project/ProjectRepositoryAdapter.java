@@ -2,6 +2,7 @@ package com.todo.repository.project;
 
 import com.todo.Project;
 import com.todo.entity.ProjectEntity;
+import com.todo.entity.TaskEntity;
 import com.todo.mapper.CategoryMapper;
 import com.todo.mapper.ProjectMapper;
 import com.todo.out.ProjectRepository;
@@ -58,10 +59,12 @@ public class ProjectRepositoryAdapter implements ProjectRepository {
     }
 
     private Project toProject(final ProjectEntity projectEntity) {
-        final var tasks = taskRepository.findByProject(projectEntity);
         final var categories = categoryRepository.findByProject(projectEntity)
                 .stream()
-                .map(category -> categoryMapper.toDomain(category, tasks))
+                .map(category -> {
+                    final var tasks = taskRepository.findByCategory(category);
+                    return categoryMapper.toDomain(category, tasks);
+                })
                 .toList();
         return projectMapper.toDomain(projectEntity, categories);
     }

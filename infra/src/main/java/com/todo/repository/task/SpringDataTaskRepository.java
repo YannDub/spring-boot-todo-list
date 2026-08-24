@@ -11,5 +11,5 @@ import java.util.UUID;
 public interface SpringDataTaskRepository extends JpaRepository<TaskEntity, UUID> {
     List<TaskEntity> findByCategory(final CategoryEntity category);
     void deleteByProjectId(final UUID projectId);
-    List<TaskEntity> findByProject(final ProjectEntity projectEntity);
+    void deleteByCategoryId(final UUID categoryId);
 }
